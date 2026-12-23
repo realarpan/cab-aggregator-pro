@@ -1,226 +1,46 @@
-# cab-aggregator-pro
-🚕 Premium cab price aggregator app - Compare fares from Uber, Ola, Rapido, Yatri Sathi, and more. Find the cheapest ride in seconds with real-time ETAs, deep-link bookings, and detailed analytics. Production-ready with full backend API, modern React frontend, and Google Play Store compliance.
+# CAB / — Move beautifully.
 
+CAB / is a premium ride-comparison experience focused on clear route intelligence, transparent indicative estimates and frictionless hand-off to ride providers.
 
-## 🚀 Quick Start
+## Product experience
 
-### Prerequisites
-- Node.js 18+
-- Docker & Docker Compose (optional)
-- npm or yarn
+- Pickup and destination search with OpenStreetMap geocoding.
+- Current-location pickup using browser geolocation (permission-based).
+- Road distance and drive-time calculation using OSRM.
+- Side-by-side indicative fare estimates for common ride categories.
+- Direct hand-off to provider booking pages/apps.
+- Recent journeys stored locally in the current browser.
+- Responsive Liquid Glass interface, reduced-motion support, light/dark themes and optional UI sound.
 
-### Option 1: Docker (Easiest - All-in-One)
+## Important pricing and provider note
 
-```bash
-# Clone repository
-git clone https://github.com/arpancodez/cab-aggregator-pro.git
-cd cab-aggregator-pro
+The app currently calculates **indicative estimates** from route distance. It does not claim to retrieve live Uber, Ola or Rapido quotes, driver availability or book rides through private provider APIs. Those capabilities require approved commercial API credentials and agreements. The provider hand-off opens the relevant provider booking experience, where the final fare and availability are confirmed.
 
-# Setup environment files
-cp backend/.env.example backend/.env.local
-cp frontend/.env.example frontend/.env.local
+## Stack
 
-# Add your API keys to backend/.env.local:
-# - UBER_CLIENT_ID & UBER_CLIENT_SECRET
-# - OLA_API_KEY
-# - RAPIDO_API_KEY
-# - YATRI_SATHI_API_KEY
+- Next.js 14 / React 18 / TypeScript
+- Custom CSS with responsive glass surfaces and motion
+- OpenStreetMap Nominatim for geocoding
+- OSRM public routing service for route distance and duration
 
-# Start all services with Docker
-docker-compose up --build
-```
+## Deploy on Vercel
 
-**Access points:**
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:5000
-- API Swagger Docs: http://localhost:5000/api/docs
-- PostgreSQL: localhost:5432
-- Redis: localhost:6379
+The Vercel project should use `frontend` as its Root Directory. No server-side secrets are required for the current frontend experience.
 
-### Option 2: Local Development
+1. Import `realarpan/cab-aggregator-pro` into Vercel.
+2. Set Root Directory to `frontend`.
+3. Framework preset: Next.js.
+4. Build command: `npm run build`.
+5. Deploy.
 
-#### Terminal 1 - Backend
+## Future provider integrations
 
-```bash
-cd backend
+Add provider adapters only after obtaining official access. Keep each adapter server-side, validate provider responses, enforce timeouts and rate limits, and clearly distinguish provider quotes from fallback estimates. Never put provider secrets in `NEXT_PUBLIC_*` variables.
 
-# Copy environment template
-cp .env.example .env.local
+## Data and privacy
 
-# Install dependencies
-npm install
-
-# Start backend server (port 5000)
-npm run dev
-```
-
-#### Terminal 2 - Frontend
-
-```bash
-cd frontend
-
-# Copy environment template
-cp .env.example .env.local
-
-# Install dependencies
-npm install
-
-# Start frontend (port 3000)
-npm run dev
-```
-
-**Access:**
-- Frontend: http://localhost:3000
-- Backend: http://localhost:5000
-
-### 📝 Environment Variables
-
-**Backend (.env.local):**
-```env
-NODE_ENV=development
-PORT=5000
-DATABASE_URL=postgresql://user:password@localhost:5432/cab_aggregator
-REDIS_URL=redis://localhost:6379
-
-# Provider APIs
-UBER_CLIENT_ID=your_client_id
-UBER_CLIENT_SECRET=your_secret
-OLA_API_KEY=your_ola_key
-OLA_API_URL=https://api.ola.co
-RAPIDO_API_KEY=your_rapido_key
-YATRI_SATHI_API_KEY=your_yatri_sathi_key
-
-# Auth
-JWT_SECRET=your_jwt_secret
-JWT_EXPIRY=7d
-
-# CORS
-CORS_ORIGIN=http://localhost:3000
-```
-
-**Frontend (.env.local):**
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000
-NEXT_PUBLIC_GOOGLE_MAPS_KEY=your_maps_key
-NEXT_PUBLIC_APP_NAME=Cab Aggregator Pro
-```
-
-## 🎯 Get API Keys
-
-1. **Uber**: https://developer.uber.com/
-2. **Ola**: https://business.olarides.com/
-3. **Rapido**: Contact business team
-4. **Yatri Sathi**: https://yatrisathi.com/
-
-## 📚 Documentation
-
-- **[COMPLETE_CODE_SETUP.md](./COMPLETE_CODE_SETUP.md)** - Full code templates for all components
-- **[DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)** - Deploy to Vercel, Railway, Heroku
-- **[LICENSE](./LICENSE)** - MIT License
-
-## 🏗️ Project Structure
-
-```
-cab-aggregator-pro/
-├── backend/              # Node.js/Express API
-│   ├── src/
-│   │   ├── providers/   # Uber, Ola, Rapido clients
-│   │   ├── services/    # Business logic
-│   │   └── app.ts       # Express server
-│   ├── package.json
-│   └── .env.example
-├── frontend/            # Next.js React app
-│   ├── app/            # Pages & layouts
-│   ├── components/     # React components
-│   ├── package.json
-│   └── .env.example
-├── docker-compose.yml   # Docker configuration
-├── LICENSE             # MIT License
-└── README.md           # This file
-```
-
-## ✨ Features
-
-✅ Real-time fare comparison from multiple providers
-✅ Live ETA updates
-✅ Driver ratings & availability
-✅ Deep-link bookings (opens provider app)
-✅ Responsive UI with TailwindCSS
-✅ Swagger API documentation
-✅ PostgreSQL database
-✅ Redis caching
-✅ Docker support
-✅ Production-ready code
-
-## 🛠️ Development Commands
-
-### Backend
-```bash
-cd backend
-npm run dev       # Start dev server
-npm run build     # Build for production
-npm run test      # Run tests
-npm run lint      # Check code quality
-```
-
-### Frontend
-```bash
-cd frontend
-npm run dev       # Start dev server
-npm run build     # Build for production
-npm run start     # Start production server
-npm run test      # Run tests
-```
-
-## 🚀 Production Deployment
-
-### Frontend (Vercel)
-```bash
-cd frontend
-vercel --prod
-```
-
-### Backend (Railway/Heroku)
-```bash
-cd backend
-# Railway
-railway up
-
-# OR Heroku
-heroku create cab-aggregator-api
-git push heroku main
-```
-
-See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for detailed instructions.
-
-## 📞 Support
-
-- Issues: [GitHub Issues](https://github.com/arpancodez/cab-aggregator-pro/issues)
-- Discussions: [GitHub Discussions](https://github.com/arpancodez/cab-aggregator-pro/discussions)
-
-## 📄 License
-
-MIT License - See [LICENSE](./LICENSE) file
+Recent journey labels are stored in browser local storage. Location access is requested only when the user taps the current-location control. Search text is sent to the public Nominatim geocoding endpoint and route coordinates are sent to OSRM to calculate routes.
 
 ---
 
-**Made with ❤️ by Arpan** | [GitHub](https://github.com/arpancodez) | [Portfolio](https://arpancodez.com)
-
-
-## Architecture
-
-- Real-time ride aggregation
-- Price comparison engine
-- Dynamic pricing analysis
-- Deep-link integration
-- Analytics dashboard
-
-## Database
-
-- MongoDB for ride data
-- Redis for caching
-- Elasticsearch for search
-
-## Support
-
-For issues, contact: support@cabaggregatorpor.com
+Made with care by [Arpan](https://arpan.indevs.in/).
