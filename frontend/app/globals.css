@@ -18,3 +18,27 @@
 @media(max-width:760px){.site-nav{height:70px;padding:0 20px}.brand-pro{display:none}.nav-links{display:none;position:absolute;top:69px;left:0;right:0;padding:20px;background:var(--surface2);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:19px}.nav-links.nav-open{display:flex}.nav-cta{display:none}.mobile-menu{display:grid}.hero-shell{display:flex;flex-direction:column;align-items:stretch;padding:75px 25px 28px;gap:15px}.hero-copy h1{font-size:clamp(53px,12vw,75px);letter-spacing:-4px}.hero-lead{font-size:18px}.hero-sub{font-size:14px}.hero-proof{gap:12px}.hero-art{height:430px;transform:scale(.9);transform-origin:top center;margin-bottom:-35px}.art-card-main{width:340px}.chip-top{right:-4px;top:32px}.chip-bottom{left:-8px;bottom:20px}.hero-signature{font-size:8px;gap:12px}.how-section,.tool-section,.comparison-section,.faq-section{padding:80px 22px}.how-grid{grid-template-columns:1fr}.how-card{min-height:0}.how-card p{min-height:0}.tool-heading h2,.section-intro h2,.comparison-top h2,.trust-section h2,.faq-heading h2{font-size:43px}.journey-box{padding:16px}.place-field{min-height:75px;padding:11px}.place-input-area input{font-size:14px}.suggestion{padding:10px 7px;gap:8px}.suggestion-distance{font-size:10px}.journey-controls{gap:10px;align-items:flex-start;flex-direction:column}.compare-cta{width:100%;justify-content:space-between}.comparison-top{align-items:flex-start;flex-direction:column;gap:18px}.sort-row{align-items:flex-start;flex-direction:column;gap:12px}.sort-row>div{max-width:100%;overflow:auto}.sort-row button{white-space:nowrap}.estimate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.estimate-card{padding:14px}.estimate-card>strong{font-size:22px}.trust-section{padding:65px 24px;display:block}.trust-stats{margin-top:32px;gap:15px}.trust-stats strong{font-size:27px}.faq-section{grid-template-columns:1fr;gap:25px}.status-banner{margin:0 20px 70px;padding:25px;align-items:flex-start;flex-wrap:wrap}.status-banner>a{margin:0}.footer-main{grid-template-columns:1fr 1fr;gap:35px}.footer-brand-col{grid-column:1/-1}.footer-bottom{align-items:flex-start;flex-direction:column;gap:12px}.uptime-page{padding:0 20px 60px}.uptime-hero{margin:75px auto 30px}.uptime-grid{grid-template-columns:1fr}.uptime-hero h1{letter-spacing:-2px}}
 @media(max-width:390px){.hero-copy h1{font-size:49px}.hero-art{transform:scale(.8);margin-bottom:-70px}.hero-proof{font-size:10px}.estimate-grid{grid-template-columns:1fr}.trust-stats{flex-wrap:wrap}.footer-main{grid-template-columns:1fr}.footer-brand-col{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Dedicated ride comparison page and provider identity */
+.compare-page .compare-tool{padding-top:58px;min-height:calc(100vh - 82px)}
+.compare-page .back-link{display:inline-flex;align-items:center;gap:9px;color:var(--muted);font-size:13px;margin-bottom:38px}
+.compare-page .tool-heading h1{font:700 clamp(46px,6vw,76px)/1.08 Manrope;letter-spacing:-4px;margin:16px 0 10px}
+.compare-page .compare-results{padding-top:12px}
+.compare-page .route-summary{color:var(--muted);font-size:13px;margin-top:10px}
+.compare-page .estimate-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.compare-page .estimate-card{padding:22px}
+.compare-page .estimate-head{gap:12px;margin-bottom:20px}
+.compare-page .estimate-head>strong{font:700 15px Manrope}
+.compare-page .estimate-head>span:last-child{margin-left:auto}
+.compare-page .estimate-card>.fare{font-size:30px}
+.compare-page .provider-directory{max-width:1120px;margin:0 auto;padding:30px 5vw 110px}
+.compare-page .provider-directory h2{font:650 clamp(34px,4vw,52px) Manrope;letter-spacing:-2px;margin:15px 0 8px}
+.compare-page .provider-directory h2 em{font-style:normal;background:linear-gradient(100deg,var(--lime),#82d9dc 48%,#b49bff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.compare-page .provider-directory>p{color:var(--muted);font-size:14px;margin-bottom:28px}
+.provider-directory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.provider-directory-card{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--surface);transition:transform .2s,border-color .2s}
+.provider-directory-card:hover{transform:translateY(-3px);border-color:#c9f36b66}
+.provider-directory-card>span:nth-child(2){display:grid;gap:4px;flex:1}
+.provider-directory-card b{font:700 14px Manrope}.provider-directory-card small{color:var(--muted);font-size:11px}.provider-directory-card>svg{color:var(--lime)}
+.provider-logo{font-style:normal}.provider-logo b{font:800 14px Manrope;letter-spacing:-.5px}.logo-uber{background:#f5f5f5;color:#101010}.logo-ola{background:#d8f7df;color:#087a32}.logo-rapido{background:#ffedbd;color:#9b5700}.logo-yatri-sathi{background:#d9efff;color:#12649a}.logo-namma-yatri{background:#e9e1ff;color:#5940a5}.logo-indrive{background:#e5f8bf;color:#426c0b}
+@media(max-width:760px){.compare-page .tool-heading h1{font-size:clamp(43px,11vw,62px);letter-spacing:-2.5px}.compare-page .estimate-grid,.provider-directory-grid{grid-template-columns:1fr}.compare-page .compare-tool{padding-top:40px}.compare-page .provider-directory{padding:20px 22px 70px}}
