@@ -1,157 +1,56 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { ArrowDownUp, ArrowRight, AudioLines, CarFront, Check, ChevronDown, Clock3, Compass, Crosshair, MapPin, Moon, Navigation, Route, Search, ShieldCheck, Sparkles, Sun, Volume2, VolumeX, Zap } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, AudioLines, Check, ChevronDown, Clock3, Crosshair, LocateFixed, MapPin, Menu, Moon, Navigation, ShieldCheck, Sparkles, Sun, Zap } from 'lucide-react';
 
-type Place = { name: string; lat: number; lon: number };
-type RouteInfo = { distance: number; duration: number; geometry?: { coordinates: [number, number][] } };
-type Ride = { name: string; type: string; price: number; eta: number; color: string; link: string; note: string };
-const JourneyMap = dynamic(() => import('./MapView'), { ssr: false, loading: () => <div className="map-loading">Preparing your live map…</div> });
-
-const providers = [
-  { name: 'Uber', type: 'Go', base: 48, perKm: 13, eta: 4, color: '#f5f5f5', link: 'https://m.uber.com/ul/' },
-  { name: 'Ola', type: 'Mini', base: 42, perKm: 12, eta: 6, color: '#8be28d', link: 'https://book.olacabs.com/' },
-  { name: 'Rapido', type: 'Bike', base: 24, perKm: 8, eta: 3, color: '#f5c65c', link: 'https://rapido.bike/' },
-  { name: 'Uber', type: 'Sedan', base: 76, perKm: 17, eta: 7, color: '#c2b5ff', link: 'https://m.uber.com/ul/' }
+type Place = { name:string; address:string; lat:number; lon:number };
+type Suggestion = Place & { id:string };
+type Ride = {name:string;category:string;url:string;accent:string;copy:string};
+const rideApps:Ride[]=[
+ {name:'Uber',category:'Ride-hailing',url:'https://m.uber.com/ul/',accent:'#e9edf7',copy:'Cars, autos and bikes in supported cities.'},
+ {name:'Ola',category:'Ride-hailing',url:'https://book.olacabs.com/',accent:'#9be4a6',copy:'Everyday rides and city mobility.'},
+ {name:'Rapido',category:'Bike · Auto · Cab',url:'https://rapido.bike/',accent:'#ffd16a',copy:'Quick two-wheeler and city rides.'},
+ {name:'Yatri Sathi',category:'West Bengal mobility',url:'https://yatrisaathi.in/',accent:'#9fd5ff',copy:'A local ride option in West Bengal.'},
+ {name:'Namma Yatri',category:'Open mobility',url:'https://nammayatri.in/',accent:'#c9b4ff',copy:'Driver-first mobility platform.'},
+ {name:'inDrive',category:'Negotiate your fare',url:'https://indrive.com/',accent:'#b7ed77',copy:'Choose a ride and propose a fare.'}
 ];
-
-function money(value: number) { return '₹' + Math.round(value).toLocaleString('en-IN'); }
-function sound() {
-  try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new Ctx(); const osc = ctx.createOscillator(); const gain = ctx.createGain();
-    osc.type = 'sine'; osc.frequency.setValueAtTime(520, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(760, ctx.currentTime + .07);
-    gain.gain.setValueAtTime(.035, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .12);
-    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + .13);
-  } catch {}
+const faqs=[
+ ['Does CAB show live fares from every app?','Not yet. CAB currently calculates indicative route-based estimates. Live provider fares, availability and pickup ETAs require approved partner APIs or commercial integrations. We clearly label estimates instead of presenting invented live prices.'],
+ ['How do I choose the right pickup or destination?','Start typing a place, landmark, building or address. CAB shows up to five matching places with their full address and, when a reference location is available, approximate distance. Select the exact result before comparing.'],
+ ['Which ride services can I compare?','CAB is designed around services including Uber, Ola, Rapido, Yatri Sathi, Namma Yatri and inDrive. The services available to you can vary by city and by their own coverage.'],
+ ['Does CAB book a ride for me?','CAB helps you understand your route and compare options. Booking is completed securely in the selected provider app or website.'],
+ ['Is my location stored?','Location access is requested only when you choose to use it. Recent journey labels are kept locally in your browser for convenience.'],
+ ['How accurate are route and fare estimates?','Road distance and duration come from public routing data and can differ from live traffic. Indicative fares are not provider quotes; confirm the final price in the ride app.']
+];
+function kmBetween(a:Place,b:Place){const r=Math.PI/180,dLat=(b.lat-a.lat)*r,dLon=(b.lon-a.lon)*r,x=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function money(n:number){return '₹'+Math.round(n).toLocaleString('en-IN')}
+async function searchPlaces(q:string):Promise<Suggestion[]>{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&q='+encodeURIComponent(q));if(!r.ok)throw new Error('Place search is temporarily unavailable.');const data=await r.json();return data.map((x:any)=>({id:String(x.place_id),name:x.name||x.display_name.split(',')[0],address:x.display_name,lat:Number(x.lat),lon:Number(x.lon)}))}
+function PlaceInput({label,value,onChange,onSelect,reference,icon}:{label:string;value:string;onChange:(v:string)=>void;onSelect:(p:Place)=>void;reference:Place|null;icon:'pickup'|'drop'}) {
+ const [items,setItems]=useState<Suggestion[]>([]),[open,setOpen]=useState(false),[loading,setLoading]=useState(false),[active,setActive]=useState(-1);
+ useEffect(()=>{if(value.trim().length<2){setItems([]);return}let cancelled=false;const timer=setTimeout(async()=>{setLoading(true);try{const next=await searchPlaces(value);if(!cancelled){setItems(next);setOpen(true)}}catch{if(!cancelled)setItems([])}finally{if(!cancelled)setLoading(false)}},380);return()=>{cancelled=true;clearTimeout(timer)}},[value]);
+ return <div className="place-wrap"><label className="place-field"><span className={icon==='pickup'?'pin pin-start':'pin pin-end'}>{icon==='pickup'?<LocateFixed size={18}/>:<MapPin size={18}/>}</span><span className="place-input-area"><small>{label}</small><input value={value} onFocus={()=>{if(items.length)setOpen(true)}} onChange={e=>{onChange(e.target.value);setOpen(true)}} onKeyDown={e=>{if(e.key==='Escape')setOpen(false);if(e.key==='ArrowDown'){e.preventDefault();setActive(v=>Math.min(v+1,items.length-1))}if(e.key==='Enter'&&items[active]){e.preventDefault();onSelect(items[active]);setOpen(false)}}} placeholder={label==='PICKUP'?'Search pickup location':'Search destination'} /></span><span className="search-state">{loading?'Searching':items.length?items.length+' places':''}</span></label>
+ {open&&items.length>0&&<div className="suggestions">{items.map((p,i)=><button key={p.id} className={'suggestion '+(i===active?'active':'')} onMouseDown={e=>e.preventDefault()} onClick={()=>{onSelect(p);setOpen(false)}}><span className="suggestion-icon"><MapPin size={17}/></span><span className="suggestion-copy"><strong>{p.name}</strong><small>{p.address}</small></span><span className="suggestion-distance">{reference?kmBetween(reference,p).toFixed(1)+' km':'Select'}</span></button>)}</div>}
+ </div>
 }
-
-async function geocode(query: string): Promise<Place> {
-  const response = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(query));
-  if (!response.ok) throw new Error('Location search is unavailable. Please try again.');
-  const data = await response.json();
-  if (!data[0]) throw new Error('We could not find that place. Try a nearby landmark or full address.');
-  return { name: data[0].display_name.split(',').slice(0, 2).join(','), lat: Number(data[0].lat), lon: Number(data[0].lon) };
-}
-
-export default function Home() {
-  const [pickup, setPickup] = useState('');
-  const [dropoff, setDropoff] = useState('');
-  const [pickupPlace, setPickupPlace] = useState<Place | null>(null);
-  const [dropPlace, setDropPlace] = useState<Place | null>(null);
-  const [route, setRoute] = useState<RouteInfo | null>(null);
-  const [rides, setRides] = useState<Ride[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [dark, setDark] = useState(true);
-  const [soundOn, setSoundOn] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'lowest' | 'fastest'>('all');
-  const [recent, setRecent] = useState<string[]>([]);
-  const [showRecent, setShowRecent] = useState(false);
-
-  useEffect(() => {
-    try { setRecent(JSON.parse(localStorage.getItem('cab-recent') || '[]')); } catch {}
-  }, []);
-
-  const sortedRides = useMemo(() => {
-    if (activeTab === 'lowest') return [...rides].sort((a,b) => a.price-b.price);
-    if (activeTab === 'fastest') return [...rides].sort((a,b) => a.eta-b.eta);
-    return rides;
-  }, [rides, activeTab]);
-
-  async function useCurrentLocation() {
-    setError('');
-    if (!navigator.geolocation) { setError('Location access is not supported by this browser.'); return; }
-    navigator.geolocation.getCurrentPosition(async p => {
-      try {
-        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${p.coords.latitude}&lon=${p.coords.longitude}`);
-        const d = await r.json(); const name = d.display_name?.split(',').slice(0,3).join(',') || 'Current location';
-        setPickup(name); setPickupPlace({ name, lat: p.coords.latitude, lon: p.coords.longitude });
-        if (soundOn) sound();
-      } catch { setError('Could not resolve your current location.'); }
-    }, () => setError('Location permission was not granted. You can enter your pickup manually.'));
-  }
-
-  async function compare() {
-    if (!pickup.trim() || !dropoff.trim()) { setError('Add both pickup and destination to compare rides.'); return; }
-    setBusy(true); setError(''); setRoute(null); setRides([]);
-    try {
-      const [a,b] = await Promise.all([pickupPlace || geocode(pickup), dropPlace || geocode(dropoff)]);
-      setPickupPlace(a); setDropPlace(b);
-      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&alternatives=true&steps=false`);
-      if (!r.ok) throw new Error('Live route service is unavailable right now.');
-      const data = await r.json();
-      if (!data.routes?.[0]) throw new Error('No drivable route was found between these locations.');
-      const best = data.routes[0] as RouteInfo; setRoute(best);
-      const km = best.distance / 1000;
-      const estimates = providers.map(p => ({ name:p.name, type:p.type, price:p.base + km*p.perKm, eta:p.eta + Math.round(best.duration/60*.08), color:p.color, link:p.link, note:'Indicative estimate' }));
-      setRides(estimates);
-      const label = a.name + ' → ' + b.name;
-      const next = [label, ...recent.filter(x=>x!==label)].slice(0,4);
-      setRecent(next); localStorage.setItem('cab-recent', JSON.stringify(next));
-      if (soundOn) sound();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.'); }
-    finally { setBusy(false); }
-  }
-
-  function swap() {
-    setPickup(dropoff); setDropoff(pickup); setPickupPlace(dropPlace); setDropPlace(pickupPlace);
-    if (soundOn) sound();
-  }
-
-  return (
-    <main className={dark ? 'app dark' : 'app light'}>
-      <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-      <header className="nav">
-        <a className="brand" href="#"><span className="brand-mark"><AudioLines size={19}/></span><span>CAB<span className="slash"> /</span></span></a>
-        <div className="nav-center"><span className="live-dot"/><span>Mobility, made clearer.</span></div>
-        <div className="nav-actions">
-          <button className="icon-button" aria-label="Toggle sound" onClick={()=>setSoundOn(!soundOn)}>{soundOn?<Volume2 size={17}/>:<VolumeX size={17}/>}</button>
-          <button className="icon-button" aria-label="Toggle theme" onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
-          <span className="nav-pill"><span className="status-dot"/> System ready</span>
-        </div>
-      </header>
-
-      <section className="hero">
-        <div className="eyebrow"><span className="eyebrow-line"/> THE CITY, AT YOUR PACE <Sparkles size={13}/></div>
-        <h1>Every journey.<br/><span>Better understood.</span></h1>
-        <p className="hero-copy">Compare your ride options in one calm, clear space.<br className="desktop-break"/> Find a route. See the estimate. Choose what moves you.</p>
-      </section>
-
-      <section className="workspace">
-        <div className="search-panel glass">
-          <div className="panel-top"><div><span className="mini-label">YOUR JOURNEY</span><h2>Where to?</h2></div><span className="secure"><ShieldCheck size={14}/> Private by design</span></div>
-          <div className="location-fields">
-            <div className="field-rail"><span className="rail-origin"/><span className="rail-line"/><span className="rail-destination"/></div>
-            <div className="field-stack">
-              <label className="location-field"><span className="field-caption">PICKUP</span><input value={pickup} onChange={e=>{setPickup(e.target.value);setPickupPlace(null)}} onKeyDown={e=>e.key==='Enter'&&compare()} placeholder="Current location or address"/><button type="button" onClick={useCurrentLocation} title="Use current location"><Crosshair size={17}/></button></label>
-              <div className="field-divider"/>
-              <label className="location-field"><span className="field-caption">DESTINATION</span><input value={dropoff} onChange={e=>{setDropoff(e.target.value);setDropPlace(null)}} onKeyDown={e=>e.key==='Enter'&&compare()} placeholder="Where are you heading?"/><MapPin size={17} className="destination-icon"/></label>
-            </div>
-            <button className="swap-button" onClick={swap} title="Swap locations"><ArrowDownUp size={16}/></button>
-          </div>
-          <div className="search-footer"><button className="recent-trigger" onClick={()=>setShowRecent(!showRecent)}><Clock3 size={14}/> Recent journeys <ChevronDown size={13}/></button><button className="compare-button" onClick={compare} disabled={busy}>{busy?<><span className="spinner"/> Finding your route</>:<>Compare rides <ArrowRight size={17}/></>}</button></div>
-          {showRecent && <div className="recent-list">{recent.length?recent.map((r,i)=><button key={i} onClick={()=>{const parts=r.split(' → ');setPickup(parts[0]);setDropoff(parts.slice(1).join(' → '));setShowRecent(false)}}><Clock3 size={13}/>{r}</button>):<span>No recent journeys yet.</span>}</div>}
-          {error && <p className="error-message">{error}</p>}
-        </div>
-
-        <div className="side-note"><div className="note-icon"><Zap size={16}/></div><div><strong>One search. More perspective.</strong><span>Route intelligence and clear fare estimates, without the noise.</span></div></div>
-      </section>
-
-      {route && <section className="results">
-        <div className="results-heading"><div><span className="mini-label">YOUR ROUTE</span><h2>Here’s what the journey looks like.</h2></div><span className="route-live"><span className="live-dot"/> Route calculated</span></div>
-        <div className="route-summary glass"><div className="route-visual"><div className="route-track"><span/><i/><span/></div><div className="route-place"><small>FROM</small><strong>{pickupPlace?.name}</strong></div><div className="route-place"><small>TO</small><strong>{dropPlace?.name}</strong></div></div><div className="route-metrics"><div><Route size={16}/><strong>{(route.distance/1000).toFixed(1)} km</strong><small>Route distance</small></div><div><Clock3 size={16}/><strong>{Math.max(1,Math.round(route.duration/60))} min</strong><small>Drive time</small></div></div></div>
-        <div className="map-section-heading"><div><span className="mini-label">THE ROUTE, ON THE MAP</span><h2>See the way ahead.</h2><p>Explore the road route between your selected places.</p></div><a className="map-directions" href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(pickup)}&destination=${encodeURIComponent(dropoff)}&travelmode=driving`} target="_blank" rel="noreferrer">Open directions <ArrowRight size={14}/></a></div><JourneyMap pickup={pickupPlace!} destination={dropPlace!} coordinates={route.geometry?.coordinates || []} /><div className="results-heading ride-heading"><div><span className="mini-label">RIDE OPTIONS</span><h2>Choose your way.</h2></div><div className="filters"><button className={activeTab==='all'?'selected':''} onClick={()=>setActiveTab('all')}>Recommended</button><button className={activeTab==='lowest'?'selected':''} onClick={()=>setActiveTab('lowest')}>Lowest fare</button><button className={activeTab==='fastest'?'selected':''} onClick={()=>setActiveTab('fastest')}>Fastest pickup</button></div></div>
-        <div className="ride-grid">{sortedRides.map((ride,i)=><article className="ride-card glass" key={ride.name+ride.type}><div className="ride-card-top"><div className="ride-icon" style={{'--ride-color':ride.color} as React.CSSProperties}><CarFront size={22}/></div><span className="estimate-tag">ESTIMATE</span></div><div className="ride-name"><h3>{ride.name}</h3><span>{ride.type}</span></div><div className="ride-price">{money(ride.price)}<small> approx.</small></div><div className="ride-meta"><span><Clock3 size={14}/> {ride.eta} min pickup</span><span>{ride.note}</span></div><a className="book-link" href={ride.link} target="_blank" rel="noreferrer">Continue with {ride.name} <ArrowRight size={15}/></a></article>)}</div>
-        <p className="disclaimer">Fare figures are indicative calculations, not live quotes from ride providers. Final pricing, availability and pickup times are confirmed in the provider app. Route data by OpenStreetMap and OSRM.</p>
-      </section>}
-
-      {!route && <section className="feature-strip"><div className="feature"><span><Navigation size={17}/></span><div><strong>Route-aware</strong><small>Real road distance</small></div></div><div className="feature"><span><Compass size={17}/></span><div><strong>Compare clearly</strong><small>Options side by side</small></div></div><div className="feature"><span><ShieldCheck size={17}/></span><div><strong>No surprises</strong><small>Estimates labelled honestly</small></div></div></section>}
-
-      <footer className="footer"><div className="footer-brand"><span className="brand-mark"><AudioLines size={16}/></span><strong>CAB<span className="slash"> /</span></strong></div><span>Thoughtful journeys start here.</span><span className="footer-credit">Made with care by <b>Arpan.</b></span></footer>
-      <div className="bottom-glow"/>
-    </main>
-  );
+function Logo({name}:{name:string}){return <span className={'provider-logo logo-'+name.toLowerCase().replaceAll(' ','-')}>{name==='Yatri Sathi'?'YS':name==='Namma Yatri'?'NY':name==='Rapido'?'R':name==='inDrive'?'in':' '+name.slice(0,1)}</span>}
+export default function Home(){
+ const [pickup,setPickup]=useState(''),[drop,setDrop]=useState(''),[a,setA]=useState<Place|null>(null),[b,setB]=useState<Place|null>(null),[route,setRoute]=useState<{km:number;minutes:number}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[dark,setDark]=useState(true),[faq,setFaq]=useState(-1),[menu,setMenu]=useState(false),[coords,setCoords]=useState<Place|null>(null),[sort,setSort]=useState<'recommended'|'low'|'fast'>('recommended');
+ const estimates=useMemo(()=>route?[
+ {name:'Rapido',type:'Bike',fare:28+route.km*8,eta:4},{name:'Ola',type:'Mini',fare:48+route.km*12,eta:6},{name:'Uber',type:'Go',fare:52+route.km*13,eta:5},{name:'inDrive',type:'City ride',fare:55+route.km*11,eta:7},{name:'Namma Yatri',type:'Auto',fare:35+route.km*10,eta:6}
+ ]:[],[route]);
+ const ordered=useMemo(()=>[...estimates].sort((x,y)=>sort==='low'?x.fare-y.fare:sort==='fast'?x.eta-y.eta:0),[estimates,sort]);
+ function locate(){navigator.geolocation?.getCurrentPosition(async pos=>{const p={name:'Current location',address:'Your current location',lat:pos.coords.latitude,lon:pos.coords.longitude};setCoords(p);setA(p);setPickup(p.name)},()=>setError('Location permission was not granted. Enter an address instead.'))}
+ async function compare(){setError('');if(!a||!b){setError('Choose a pickup and destination from the suggested places first.');return}setBusy(true);try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false`);if(!r.ok)throw new Error('Route service is unavailable. Try again shortly.');const d=await r.json();if(!d.routes?.[0])throw new Error('No driving route found between these places.');setRoute({km:d.routes[0].distance/1000,minutes:Math.max(1,Math.round(d.routes[0].duration/60))});document.getElementById('comparison')?.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){setError(e instanceof Error?e.message:'Could not calculate this route.')}finally{setBusy(false)}}
+ return <main className={dark?'site dark':'site light'}>
+ <header className="site-nav"><a href="#" className="wordmark"><span className="brand-symbol"><AudioLines size={20}/></span>CAB<span className="brand-slash">/</span><span className="brand-pro">AGGREGATOR PRO</span></a><nav className={menu?'nav-links nav-open':'nav-links'}><a href="#how">How it works</a><a href="#providers">Ride partners</a><a href="#faqs">FAQs</a><a href="/uptime">System status</a></nav><div className="nav-right"><button className="theme-toggle" onClick={()=>setDark(!dark)} aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><a className="nav-cta" href="#try">Try Aggregator Pro <ArrowUpRight size={16}/></a><button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-label="Toggle menu"><Menu size={19}/></button></div></header>
+ <section className="hero-shell"><div className="hero-orb orb-a"/><div className="hero-orb orb-b"/><div className="hero-copy"><div className="eyebrow"><span/> THE SMARTER WAY TO MOVE <Sparkles size={14}/></div><h1>One city.<br/><em>Every way to move.</em></h1><p className="hero-lead">Your ride options, brought into focus.</p><p className="hero-sub">Compare routes and indicative fares across the mobility apps you already know. Less app-hopping. More clarity before you go.</p><div className="hero-actions"><a href="#try" className="primary-cta">Try Aggregator Pro <ArrowRight size={18}/></a><a href="#how" className="text-cta">See how it works <ArrowUpRight size={16}/></a></div><div className="hero-proof"><span><Check size={14}/> Route-aware comparisons</span><span><Check size={14}/> Clear estimate labels</span><span><Check size={14}/> No booking pressure</span></div></div><div className="hero-art" aria-hidden="true"><div className="art-halo"/><div className="art-card art-card-back"><span className="art-route-line"/></div><div className="art-card art-card-main"><div className="art-card-top"><span className="art-dot"/> JOURNEY SNAPSHOT <span>•••</span></div><div className="art-destination"><span className="art-pin"/> <div><small>YOUR DESTINATION</small><strong>Somewhere worth going.</strong></div></div><div className="art-route"/><div className="art-stats"><div><small>ROUTE</small><b>12.4 km</b></div><div><small>EST. TIME</small><b>28 min</b></div></div><div className="art-rides"><div><Logo name="Uber"/><span>Uber Go</span><b>Compare</b></div><div><Logo name="Rapido"/><span>Rapido Bike</span><b>Compare</b></div><div><Logo name="Ola"/><span>Ola Mini</span><b>Compare</b></div></div></div><div className="floating-chip chip-top"><span className="chip-glow"/> More clarity, one place</div><div className="floating-chip chip-bottom"><Zap size={15}/> A better way across town</div></div><div className="hero-signature"><span>FIND YOUR ROUTE.</span><i/><span>CHOOSE YOUR RIDE.</span></div></section>
+ <section className="marquee-section" id="providers"><div className="section-kicker">BUILT AROUND THE MOBILITY APPS YOU KNOW</div><div className="marquee marquee-left"><div className="marquee-track">{[...rideApps,...rideApps].map((p,i)=><div className="marquee-item" key={p.name+i}><Logo name={p.name}/><span>{p.name}</span></div>)}</div></div><div className="marquee marquee-right"><div className="marquee-track">{[...rideApps].reverse().concat([...rideApps].reverse()).map((p,i)=><div className="marquee-item" key={p.name+i}><span>{p.category}</span><b>{p.name}</b></div>)}</div></div><p className="marquee-note">Service availability varies by city. Provider names are shown for comparison context; CAB is not affiliated with these companies.</p></section>
+ <section className="how-section" id="how"><div className="section-intro"><span className="section-kicker">A BETTER JOURNEY STARTS HERE</span><h2>Less switching.<br/><em>More knowing.</em></h2><p>From the first search to the final choice, CAB keeps the important details in one clear view.</p></div><div className="how-grid"><article className="how-card"><span className="step-no">01 / SEARCH</span><div className="how-icon"><MapPin size={23}/></div><h3>Choose your places.</h3><p>Type a pickup and destination. Select from relevant place suggestions with readable addresses and distance context.</p><div className="mini-search"><span><i/> Pickup location</span><span><i/> Destination</span></div></article><article className="how-card"><span className="step-no">02 / UNDERSTAND</span><div className="how-icon"><Navigation size={23}/></div><h3>Understand the route.</h3><p>See road distance and estimated travel time, then compare indicative ride costs side by side.</p><div className="mini-route"><span>12.4 km</span><i/><span>28 min</span></div></article><article className="how-card"><span className="step-no">03 / CHOOSE</span><div className="how-icon"><ArrowUpRight size={23}/></div><h3>Continue your way.</h3><p>Pick the provider that suits you and continue to its official app or website to confirm live details and book.</p><div className="mini-providers"><Logo name="Uber"/><Logo name="Ola"/><Logo name="Rapido"/><Logo name="inDrive"/></div></article></div></section>
+ <section className="tool-section" id="try"><div className="tool-heading"><span className="section-kicker">YOUR JOURNEY, IN ONE VIEW</span><h2>Where are we <em>heading?</em></h2><p>Search a place and select the right match. We’ll take it from there.</p></div><div className="journey-box glass-surface"><div className="journey-fields"><PlaceInput label="PICKUP" value={pickup} onChange={v=>{setPickup(v);setA(null);setRoute(null)}} onSelect={p=>{setA(p);setPickup(p.name);setRoute(null)}} reference={coords} icon="pickup"/><div className="field-connector"/><PlaceInput label="DESTINATION" value={drop} onChange={v=>{setDrop(v);setB(null);setRoute(null)}} onSelect={p=>{setB(p);setDrop(p.name);setRoute(null)}} reference={a} icon="drop"/></div><div className="journey-controls"><button className="use-location" onClick={locate}><Crosshair size={16}/> Use my location</button><button className="compare-cta" onClick={compare} disabled={busy}>{busy?'Finding your route':'Compare ride options'} <ArrowRight size={18}/></button></div>{error&&<p className="form-error">{error}</p>}<div className="privacy-line"><ShieldCheck size={15}/> Your location is used to calculate this journey. No account required.</div></div></section>
+ {route&&<section className="comparison-section" id="comparison"><div className="comparison-top"><div><span className="section-kicker">YOUR COMPARISON</span><h2>Here’s the <em>overview.</em></h2></div><div className="route-badges"><span><Navigation size={16}/>{route.km.toFixed(1)} km</span><span><Clock3 size={16}/>{route.minutes} min</span></div></div><div className="sort-row"><span>Indicative ride estimates</span><div><button className={sort==='recommended'?'active':''} onClick={()=>setSort('recommended')}>Recommended</button><button className={sort==='low'?'active':''} onClick={()=>setSort('low')}>Lowest estimate</button><button className={sort==='fast'?'active':''} onClick={()=>setSort('fast')}>Pickup estimate</button></div></div><div className="estimate-grid">{ordered.map((r,i)=><article className="estimate-card glass-surface" key={r.name}><div className="estimate-head"><Logo name={r.name}/><span>{r.type}</span></div><small>INDICATIVE ESTIMATE</small><strong>{money(r.fare)}</strong><p>~{r.eta} min estimated pickup</p><a href={rideApps.find(x=>x.name===r.name)?.url||'https://www.google.com'} target="_blank" rel="noreferrer">Continue to {r.name} <ArrowUpRight size={16}/></a></article>)}</div><p className="estimate-disclaimer">These are route-based indicative calculations, not live provider quotes. Real fares, availability, traffic and pickup times are confirmed by each provider. Approved provider API integrations are required for live fare aggregation.</p></section>}
+ <section className="trust-section"><div><span className="section-kicker">OPEN OPTIONS. CLEARER CHOICES.</span><h2>One view for a <em>moving city.</em></h2><p>Designed to make a fragmented ride-search experience feel simple, considered and transparent.</p></div><div className="trust-stats"><div><strong>06+</strong><span>Mobility services in view</span></div><div><strong>01</strong><span>Clear journey workspace</span></div><div><strong>0</strong><span>Need to install CAB</span></div></div></section>
+ <section className="faq-section" id="faqs"><div className="faq-heading"><span className="section-kicker">GOOD TO KNOW</span><h2>Questions, <em>answered.</em></h2><p>Clear answers about how CAB works today.</p></div><div className="faq-list">{faqs.map(([q,answer],i)=><div className={'faq-item '+(faq===i?'faq-open':'')} key={q}><button onClick={()=>setFaq(faq===i?-1:i)}><span>{q}</span><ChevronDown size={19}/></button>{faq===i&&<p>{answer}</p>}</div>)}</div></section>
+ <section className="status-banner"><div className="status-mark"><AudioLines size={22}/></div><div><span className="section-kicker">THE CAB PLATFORM</span><h2>Thoughtful by design.<br/><em>Transparent by default.</em></h2><p>Check service health and platform availability on our status page.</p></div><a href="/uptime">View system status <ArrowUpRight size={17}/></a></section>
+ <footer className="site-footer"><div className="footer-main"><div className="footer-brand-col"><a href="#" className="wordmark"><span className="brand-symbol"><AudioLines size={20}/></span>CAB<span className="brand-slash">/</span><span className="brand-pro">AGGREGATOR PRO</span></a><p>A clearer way to compare your next ride.</p><span className="made-by">Concept & product by <b>Arpan.</b></span></div><div className="footer-col"><b>EXPLORE</b><a href="#how">How it works</a><a href="#providers">Ride services</a><a href="#try">Compare a journey</a></div><div className="footer-col"><b>INFORMATION</b><a href="#faqs">FAQs</a><a href="/uptime">System status</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">Map data attribution</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} CAB Aggregator Pro. All rights reserved.</span><span>Independent mobility comparison concept · Not affiliated with listed providers.</span><a href="https://arpan.indevs.in/" target="_blank" rel="noreferrer">Developed by Arpan <ArrowUpRight size={14}/></a></div></footer>
+ </main>
 }
