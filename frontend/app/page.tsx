@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { ArrowDownUp, ArrowRight, AudioLines, CarFront, Check, ChevronDown, Clock3, Compass, Crosshair, MapPin, Moon, Navigation, Route, Search, ShieldCheck, Sparkles, Sun, Volume2, VolumeX, Zap } from 'lucide-react';
 
 type Place = { name: string; lat: number; lon: number };
 type RouteInfo = { distance: number; duration: number; geometry?: { coordinates: [number, number][] } };
 type Ride = { name: string; type: string; price: number; eta: number; color: string; link: string; note: string };
+const JourneyMap = dynamic(() => import('./MapView'), { ssr: false, loading: () => <div className="map-loading">Preparing your live map…</div> });
 
 const providers = [
   { name: 'Uber', type: 'Go', base: 48, perKm: 13, eta: 4, color: '#f5f5f5', link: 'https://m.uber.com/ul/' },
@@ -78,7 +80,7 @@ export default function Home() {
     try {
       const [a,b] = await Promise.all([pickupPlace || geocode(pickup), dropPlace || geocode(dropoff)]);
       setPickupPlace(a); setDropPlace(b);
-      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&alternatives=true&steps=false`);
+      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson&alternatives=true&steps=false`);
       if (!r.ok) throw new Error('Live route service is unavailable right now.');
       const data = await r.json();
       if (!data.routes?.[0]) throw new Error('No drivable route was found between these locations.');
@@ -141,7 +143,7 @@ export default function Home() {
       {route && <section className="results">
         <div className="results-heading"><div><span className="mini-label">YOUR ROUTE</span><h2>Here’s what the journey looks like.</h2></div><span className="route-live"><span className="live-dot"/> Route calculated</span></div>
         <div className="route-summary glass"><div className="route-visual"><div className="route-track"><span/><i/><span/></div><div className="route-place"><small>FROM</small><strong>{pickupPlace?.name}</strong></div><div className="route-place"><small>TO</small><strong>{dropPlace?.name}</strong></div></div><div className="route-metrics"><div><Route size={16}/><strong>{(route.distance/1000).toFixed(1)} km</strong><small>Route distance</small></div><div><Clock3 size={16}/><strong>{Math.max(1,Math.round(route.duration/60))} min</strong><small>Drive time</small></div></div></div>
-        <div className="results-heading ride-heading"><div><span className="mini-label">RIDE OPTIONS</span><h2>Choose your way.</h2></div><div className="filters"><button className={activeTab==='all'?'selected':''} onClick={()=>setActiveTab('all')}>Recommended</button><button className={activeTab==='lowest'?'selected':''} onClick={()=>setActiveTab('lowest')}>Lowest fare</button><button className={activeTab==='fastest'?'selected':''} onClick={()=>setActiveTab('fastest')}>Fastest pickup</button></div></div>
+        <div className="map-section-heading"><div><span className="mini-label">THE ROUTE, ON THE MAP</span><h2>See the way ahead.</h2><p>Explore the road route between your selected places.</p></div><a className="map-directions" href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(pickup)}&destination=${encodeURIComponent(dropoff)}&travelmode=driving`} target="_blank" rel="noreferrer">Open directions <ArrowRight size={14}/></a></div><JourneyMap pickup={pickupPlace!} destination={dropPlace!} coordinates={route.geometry?.coordinates || []} /><div className="results-heading ride-heading"><div><span className="mini-label">RIDE OPTIONS</span><h2>Choose your way.</h2></div><div className="filters"><button className={activeTab==='all'?'selected':''} onClick={()=>setActiveTab('all')}>Recommended</button><button className={activeTab==='lowest'?'selected':''} onClick={()=>setActiveTab('lowest')}>Lowest fare</button><button className={activeTab==='fastest'?'selected':''} onClick={()=>setActiveTab('fastest')}>Fastest pickup</button></div></div>
         <div className="ride-grid">{sortedRides.map((ride,i)=><article className="ride-card glass" key={ride.name+ride.type}><div className="ride-card-top"><div className="ride-icon" style={{'--ride-color':ride.color} as React.CSSProperties}><CarFront size={22}/></div><span className="estimate-tag">ESTIMATE</span></div><div className="ride-name"><h3>{ride.name}</h3><span>{ride.type}</span></div><div className="ride-price">{money(ride.price)}<small> approx.</small></div><div className="ride-meta"><span><Clock3 size={14}/> {ride.eta} min pickup</span><span>{ride.note}</span></div><a className="book-link" href={ride.link} target="_blank" rel="noreferrer">Continue with {ride.name} <ArrowRight size={15}/></a></article>)}</div>
         <p className="disclaimer">Fare figures are indicative calculations, not live quotes from ride providers. Final pricing, availability and pickup times are confirmed in the provider app. Route data by OpenStreetMap and OSRM.</p>
       </section>}
