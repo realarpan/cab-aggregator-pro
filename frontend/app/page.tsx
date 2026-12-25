@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { AnimatePresence, motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, AudioLines, Check, ChevronDown, CircleHelp, Clock3, Compass, MapPin, Menu, MoveUpRight, ShieldCheck, Sparkles, Waypoints, X } from 'lucide-react';
 
@@ -21,7 +22,6 @@ const faqs = [
   ['Is my location stored?', 'Location permission is requested only when you choose to use your current location. CAB does not need an account to compare a journey.'],
   ['How accurate are the estimates?', 'Road distance and duration use public routing data and may differ from live traffic. Indicative fares are not provider quotes; always confirm the final fare and availability in the selected ride app.'],
 ];
-const logoDomain: Record<string,string> = { Uber:'uber.com', Ola:'olacabs.com', Rapido:'rapido.bike', 'Yatri Sathi':'yatrisaathi.in', 'Namma Yatri':'nammayatri.in', inDrive:'indrive.com' };
 
 function BrandLogo({ provider, compact=false }: { provider: Provider; compact?: boolean }) {
   return <span className={'provider-brand' + (compact ? ' provider-brand-compact' : '')}>
@@ -32,9 +32,9 @@ function BrandLogo({ provider, compact=false }: { provider: Provider; compact?: 
 function Wordmark() {
   return <a href="/" className="wordmark" aria-label="CAB Aggregator Pro home"><span className="wordmark-symbol"><AudioLines size={19}/></span><span className="wordmark-cab">CAB</span><span className="wordmark-divider">/</span><span className="wordmark-pro">AGGREGATOR PRO</span></a>;
 }
-function GlassSurface({ children, className='', onHover }: { children: React.ReactNode; className?: string; onHover?:()=>void }) {
+function GlassSurface({ children, className='', onHover }: { children: ReactNode; className?: string; onHover?:()=>void }) {
   const ref = useRef<HTMLDivElement>(null);
-  function move(e: React.PointerEvent<HTMLDivElement>) {
+  function move(e: ReactPointerEvent<HTMLDivElement>) {
     const r=e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty('--px', (e.clientX-r.left)+'px');
     e.currentTarget.style.setProperty('--py', (e.clientY-r.top)+'px');
@@ -97,7 +97,7 @@ export default function Home() {
     {no:'01',tag:'SEARCH',title:'Start with the places.',body:'Search pickup and destination with helpful place suggestions, full addresses and distance context. Find the right match before you move.',icon:<MapPin size={21}/>,visual:<div className="feature-search-ui"><div><span className="search-pin search-pin-a"/><span><small>PICKUP</small><b>Park Street, Kolkata</b></span><Check size={16}/></div><div className="feature-connector"/><div><span className="search-pin search-pin-b"/><span><small>DESTINATION</small><b>Howrah Station</b></span><ArrowUpRight size={16}/></div><div className="search-result-note"><Sparkles size={14}/> Matching places with address details</div></div>},
     {no:'02',tag:'COMPARE',title:'See the journey clearly.',body:'Understand road distance and estimated travel time, then review indicative ride options side by side. No confusing app-hopping.',icon:<Waypoints size={21}/>,visual:<div className="feature-compare-ui"><div className="compare-route-line"><span>12.4 km</span><i/><span>28 min</span></div>{[['Uber','Uber Go','₹212'],['Rapido','Bike','₹127'],['Ola','Mini','₹198']].map(([n,t,f])=><div className="compare-mini-row" key={n}><BrandLogo provider={providers.find(p=>p.name===n)!} compact/><span>{t}</span><b>{f}</b></div>)}<small className="estimate-disclaimer">Illustrative estimates · not live quotes</small></div>},
   ];
-  function pointerGlow(e:React.PointerEvent<HTMLElement>){const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--px',(e.clientX-r.left)+'px');e.currentTarget.style.setProperty('--py',(e.clientY-r.top)+'px')}
+  function pointerGlow(e:ReactPointerEvent<HTMLElement>){const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--px',(e.clientX-r.left)+'px');e.currentTarget.style.setProperty('--py',(e.clientY-r.top)+'px')}
   return <main className="cab-site">
     <div className="ambient ambient-lime"/><div className="ambient ambient-teal"/><div className="ambient ambient-slate"/>
     <header className={'floating-nav'+(scrolled?' nav-scrolled':'')}>
