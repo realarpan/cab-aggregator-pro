@@ -245,3 +245,13 @@
 .primary-cta:hover,.nav-cta:hover,.compare-cta:hover{box-shadow:0 12px 42px rgba(212,255,51,.25)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:760px){.sound-toggle{width:40px;padding:0;justify-content:center}.sound-toggle span{display:none}.hero-art{perspective:900px}.liquid-card:before{display:none}}
+
+/* Final interaction polish */
+.liquid-card{--mx:50%;--my:50%}
+.liquid-card:before{background:radial-gradient(240px circle at var(--mx) var(--my),rgba(212,255,51,.55),rgba(255,255,255,.2) 30%,transparent 68%)}
+.liquid-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(212,255,51,.055),transparent 72%);opacity:0;transition:opacity .25s}
+.liquid-card:hover:after{opacity:1}
+.faq-item.liquid-card:before,.status-banner.liquid-card:before{pointer-events:none}
+.hero-art .art-card-main{will-change:transform}
+.hero-shell .hero-copy,.hero-shell .hero-art{will-change:transform,opacity}
+.sound-toggle:focus-visible,.primary-cta:focus-visible,.nav-cta:focus-visible{outline:2px solid #D4FF33;outline-offset:4px}
