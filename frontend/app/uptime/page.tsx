@@ -1,51 +1,26 @@
 'use client';
-
-import { useCallback, useEffect, useState } from 'react';
-import { Activity, ArrowLeft, ArrowUpRight, CheckCircle2, Clock3, ExternalLink, Globe2, MapPin, RefreshCw, Route, ShieldCheck, Smartphone, XCircle } from 'lucide-react';
-
-type Probe={state:'checking'|'online'|'offline';latency:number|null;checkedAt:string|null};
-const services=[
- {id:'places',name:'Place discovery',detail:'OpenStreetMap · Nominatim',description:'Powers address autocomplete and reverse geocoding for pickup and destination fields.',icon:MapPin},
- {id:'routing',name:'Road routing',detail:'OSRM public routing engine',description:'Calculates road distance and estimated journey duration for comparison results.',icon:Route},
-];
-const partners=['Uber','Ola','Rapido','Yatri Sathi','Namma Yatri','inDrive'];
-async function probe(url:string):Promise<number>{
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);const start=performance.now();
- try{const response=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('Service returned '+response.status);return Math.round(performance.now()-start)}
- finally{clearTimeout(timer)}
-}
-export default function Uptime(){
- const [checks,setChecks]=useState<Record<string,Probe>>({places:{state:'checking',latency:null,checkedAt:null},routing:{state:'checking',latency:null,checkedAt:null}});
- const [checking,setChecking]=useState(false);
- const runChecks=useCallback(async()=>{
-   setChecking(true);
-   const now=new Date().toISOString();
-   setChecks({places:{state:'checking',latency:null,checkedAt:now},routing:{state:'checking',latency:null,checkedAt:now}});
-   const tasks=[
-     ['places','https://nominatim.openstreetmap.org/search?format=jsonv2&q=Kolkata&limit=1'],
-     ['routing','https://router.project-osrm.org/route/v1/driving/88.3639,22.5726;88.3517,22.5654?overview=false'],
-   ] as const;
-   await Promise.all(tasks.map(async([id,url])=>{
-     try{const latency=await probe(url);setChecks(old=>({...old,[id]:{state:'online',latency,checkedAt:new Date().toISOString()}}))}
-     catch{setChecks(old=>({...old,[id]:{state:'offline',latency:null,checkedAt:new Date().toISOString()}}))}
-   }));
-   setChecking(false);
- },[]);
- useEffect(()=>{void runChecks()},[runChecks]);
- const states=Object.values(checks);
- const online=states.filter(x=>x.state==='online').length;
- const allDone=states.every(x=>x.state!=='checking');
- const lastChecked=states.map(x=>x.checkedAt).filter(Boolean).sort().at(-1);
- return <main className="cab-status-v2">
-   <header className="cab-status-nav"><a href="/" className="cab-status-brand"><span><Activity size={21}/></span>CAB <i>/</i> <small>AGGREGATOR PRO</small></a><nav><a href="/">Home</a><a href="/compare">Compare rides</a><a href="/#partners">Mobility partners</a></nav><a className="cab-status-back" href="/"><ArrowLeft size={16}/> Back to website</a></header>
-   <section className="cab-status-hero"><span className="cab-status-kicker"><i/> SERVICE TRANSPARENCY</span><h1>Everything behind<br/><em>the journey.</em></h1><p>A clear view of the services CAB relies on. We check the public place-search and routing endpoints from your browser, and clearly separate them from third-party ride apps.</p>
-     <div className="cab-status-summary"><div className="cab-status-summary-icon"><Activity size={29}/></div><div><small>PUBLIC DEPENDENCY CHECK</small><h2>{!allDone?'Checking connected services…':online===2?'All checked services responding':online===0?'Some services need attention':'One service needs attention'}</h2><p>{allDone?'Browser connectivity test · '+online+' of 2 endpoints responding':'A fresh check is running. This is a point-in-time test, not a historical uptime guarantee.'}</p></div><button onClick={()=>void runChecks()} disabled={checking}><RefreshCw size={16} className={checking?'cab-status-spin':''}/> {checking?'Checking':'Check again'}</button></div>
-   </section>
-   <section className="cab-status-content"><div className="cab-status-section-head"><div><span className="cab-status-kicker">LIVE CONNECTION TESTS</span><h2>Core journey services</h2></div><span className="cab-status-last">{lastChecked?'Last checked '+new Date(lastChecked).toLocaleTimeString():'Waiting for first check'}</span></div>
-     <div className="cab-status-service-list">{services.map(service=>{const check=checks[service.id];const Icon=service.icon;return <article className="cab-status-service" key={service.id}><span className="cab-status-service-icon"><Icon size={24}/></span><div className="cab-status-service-copy"><h3>{service.name}</h3><b>{service.detail}</b><p>{service.description}</p></div><div className={'cab-status-state '+(check?.state||'checking')}>{check?.state==='online'?<CheckCircle2 size={18}/>:check?.state==='offline'?<XCircle size={18}/>:<RefreshCw size={17} className="cab-status-spin"/>}<span>{check?.state==='online'?'Responding':check?.state==='offline'?'Unavailable':'Checking'}</span>{check?.latency!==null&&check?.latency!==undefined&&<small>{check.latency} ms</small>}</div></article>})}</div>
-     <div className="cab-status-partners"><div className="cab-status-partner-heading"><span className="cab-status-kicker">EXTERNAL RIDE PROVIDERS</span><h2>Booking stays with the provider.</h2><p>CAB does not have authorised live partner APIs connected. These providers manage their own live fares, driver availability, ETAs and booking systems. Their status is therefore not represented as live or online here.</p></div><div className="cab-status-partner-grid">{partners.map(name=><div key={name}><span className="cab-status-provider-dot"/><b>{name}</b><small>Official app / website</small></div>)}</div></div>
-     <div className="cab-status-note"><ShieldCheck size={24}/><div><h3>Honest status. No invented uptime.</h3><p>These checks run from your browser when this page opens or when you press Check again. They are not server-side monitoring, do not measure historical uptime, and can be affected by your network or browser restrictions. A responding endpoint does not guarantee every search or route will succeed.</p></div></div>
-   </section>
-   <footer className="cab-status-footer"><a href="/" className="cab-status-brand"><span><Activity size={20}/></span>CAB <i>/</i> <small>AGGREGATOR PRO</small></a><span>© {new Date().getFullYear()} CAB Aggregator Pro</span><a href="https://arpan.indevs.in/" target="_blank" rel="noreferrer">Developed by Arpan <ArrowUpRight size={14}/></a></footer>
- </main>
+import {useCallback,useEffect,useState} from 'react';
+import {Activity,ArrowLeft,ArrowUpRight,CheckCircle2,Clock3,Gauge,MapPin,RefreshCw,Route,ShieldCheck,Signal,XCircle,Zap} from 'lucide-react';
+type State='checking'|'online'|'offline';type Probe={state:State;latency:number|null;checkedAt:string|null};
+const initial:Record<string,Probe>={places:{state:'checking',latency:null,checkedAt:null},routing:{state:'checking',latency:null,checkedAt:null}};
+const services=[{id:'places',name:'Place discovery',provider:'OpenStreetMap · Nominatim',icon:MapPin},{id:'routing',name:'Road routing',provider:'OSRM public routing',icon:Route}];
+async function probe(url:string):Promise<number>{const controller=new AbortController();const timer=window.setTimeout(()=>controller.abort(),8000);const start=performance.now();try{const response=await fetch(url,{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('Unavailable');return Math.round(performance.now()-start)}finally{window.clearTimeout(timer)}}
+function StateLabel({state}:{state:State}){return <span className={'uptime-state uptime-state-'+state}>{state==='online'?<CheckCircle2 size={14}/>:state==='offline'?<XCircle size={14}/>:<RefreshCw size={13} className="uptime-spin"/>}{state==='online'?'Operational':state==='offline'?'Unavailable':'Checking'}</span>}
+export default function UptimePage(){
+ const [checks,setChecks]=useState(initial);const [running,setRunning]=useState(false);const [lastChecked,setLastChecked]=useState<string|null>(null);const [clock,setClock]=useState('');
+ const runChecks=useCallback(async()=>{if(running)return;setRunning(true);setChecks({places:{state:'checking',latency:null,checkedAt:null},routing:{state:'checking',latency:null,checkedAt:null}});
+ const results=await Promise.all([probe('https://nominatim.openstreetmap.org/search?format=jsonv2&q=Kolkata&limit=1').then(x=>x).catch(()=>null),probe('https://router.project-osrm.org/route/v1/driving/88.3639,22.5726;88.3517,22.5654?overview=false').then(x=>x).catch(()=>null)]);
+ const timestamp=new Date().toISOString();setChecks({places:{state:results[0]===null?'offline':'online',latency:results[0],checkedAt:timestamp},routing:{state:results[1]===null?'offline':'online',latency:results[1],checkedAt:timestamp}});setLastChecked(timestamp);setRunning(false)},[running]);
+ useEffect(()=>{const tick=()=>setClock(new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));tick();const timer=window.setInterval(tick,30000);void runChecks();return()=>window.clearInterval(timer)},[]);
+ const all=Object.values(checks);const completed=all.filter(x=>x.state!=='checking').length;const online=all.filter(x=>x.state==='online').length;const healthy=completed===2&&online===2;const overall: 'checking'|'online'|'offline'|'degraded'=completed<2?'checking':healthy?'online':online===0?'offline':'degraded';const avg=online?Math.round(all.reduce((n,x)=>n+(x.latency??0),0)/online):null;const checkedText=lastChecked?new Date(lastChecked).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Awaiting first check';
+ return <main className="uptime-page"><div className="uptime-orb uptime-orb-one"/><div className="uptime-orb uptime-orb-two"/>
+ <section className="uptime-device" aria-label="CAB Aggregator Pro system status">
+ <header className="uptime-device-head"><a href="/" className="uptime-brand"><span className="uptime-brand-mark"><Activity size={19}/></span><span className="uptime-brand-name">CAB <i>/</i> <small>AGGREGATOR PRO</small></span></a><div className="uptime-head-right"><span className="uptime-live-pill"><i/>{running?'CHECKING':'LIVE CHECK'}</span><span className="uptime-clock"><Clock3 size={13}/>{clock}</span><a href="/compare" className="uptime-avatar" aria-label="Compare rides"><ArrowUpRight size={17}/></a></div></header>
+ <section className="uptime-main-tile"><div className="uptime-tile-top"><div className="uptime-tile-title"><span className="uptime-tile-icon"><Signal size={15}/></span><strong>Core services</strong><span>Live connection</span></div><span className={'uptime-mini-status '+overall}>{overall==='checking'?'Checking':healthy?'All systems go':overall==='offline'?'Service interruption':'Partial response'}</span></div>
+ <div className="uptime-service-bars">{services.map(service=>{const check=checks[service.id];const Icon=service.icon;return <div className="uptime-service-bar-row" key={service.id}><span className="uptime-bar-icon"><Icon size={15}/></span><span className="uptime-bar-name">{service.name}</span><div className="uptime-segments" aria-label={check.state}>{Array.from({length:10},(_,i)=><span key={i} className={check.state}/>)}</div><StateLabel state={check.state}/></div>})}</div>
+ <div className="uptime-tile-foot"><span>CHECKED FROM YOUR BROWSER</span><span>{checkedText}</span></div></section>
+ <div className="uptime-lower-grid"><section className="uptime-info-tile"><div className="uptime-tile-title"><span className="uptime-tile-icon green"><Zap size={15}/></span><strong>Journey engine</strong><span>2 dependencies</span></div><div className="uptime-metric"><strong>{avg===null?'—':avg+' ms'}<small>{avg===null?'Waiting for response':'Average response time'}</small></strong><span className="uptime-metric-badge"><Gauge size={14}/>{online}/2 online</span></div><div className="uptime-detail-list">{services.map(item=>{const check=checks[item.id];return <div key={item.id}><span>{item.name}</span><b className={check.state}>{check.latency===null?(check.state==='checking'?'Checking':'No response'):check.latency+' ms'}</b></div>})}</div></section>
+ <section className="uptime-grade-tile"><div className="uptime-grade-head"><span className="uptime-tile-icon green"><ShieldCheck size={15}/></span><span>System health</span></div><div className={'uptime-grade-circle '+overall}><span>{completed<2?'…':online+'/2'}</span></div><strong className="uptime-grade-title">{completed<2?'Checking services':healthy?'Looking good':online===0?'Needs attention':'Partially online'}</strong><button className="uptime-report-button" onClick={()=>void runChecks()} disabled={running}>{running?<RefreshCw size={14} className="uptime-spin"/>:<RefreshCw size={14}/>} {running?'Checking…':'Run diagnostics'}</button></section></div>
+ <footer className="uptime-device-foot"><span><i/> BUILT FOR A CLEARER JOURNEY</span><a href="/"><ArrowLeft size={13}/> Back to CAB <ArrowUpRight size={12}/></a></footer>
+ </section><p className="uptime-disclaimer">Live, point-in-time checks of CAB's public search and routing dependencies. <span>Not historical uptime monitoring.</span></p></main>
 }
