@@ -128,6 +128,9 @@ export default function ComparePage() {
     if(sort==='fastest')list.sort((a,b)=>a.pickup-b.pickup);
     return list;
   },[rides,filter,sort]);
+  useEffect(()=>{if(route){requestAnimationFrame(()=>document.getElementById('ride-results')?.scrollIntoView({behavior:'smooth',block:'start'}))}},[route]);
+  useEffect(()=>{if(!selected)return;const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setSelected(null)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[selected]);
+
   const cheapest=rides.length?Math.min(...rides.map(r=>r.fare)):0;
   const fastest=rides.length?Math.min(...rides.map(r=>r.pickup)):0;
 
