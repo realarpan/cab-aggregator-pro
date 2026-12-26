@@ -70,7 +70,7 @@ function usePlaceSearch(query:string) {
       } catch {
         if(active){const matches=cityPlaces.filter(p=>(p.name+' '+p.address).toLowerCase().includes(query.toLowerCase())).slice(0,5);setItems(matches);setMessage(matches.length?'Showing saved city suggestions while place search is unavailable.':'Place search is temporarily unavailable. Try a landmark or full address.')}
       } finally {if(active)setLoading(false)}
-    },420);
+    },1000);
     return()=>{active=false;clearTimeout(timer)};
   },[query]);
   return {items,loading,message};
