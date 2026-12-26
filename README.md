@@ -47,7 +47,7 @@ No environment variables are required for the current frontend experience.
 ## Repository architecture
 
 - `frontend/` — active Next.js application deployed by Vercel.
-- `backend/`, `prisma/`, and `docker-compose.yml` — earlier backend/database scaffolding. These are not connected to the current Vercel frontend and do not provide live provider integrations. Do not deploy or describe them as a production ride API without implementing and testing the missing API application, database lifecycle and authorised provider adapters.
+- `backend/` and `prisma/` — earlier backend/database scaffolding. These are not connected to the current Vercel frontend and do not provide live provider integrations. Do not deploy or describe them as a production ride API without implementing and testing the missing API application, database lifecycle and authorised provider adapters.
 
 ## Provider integration roadmap
 
