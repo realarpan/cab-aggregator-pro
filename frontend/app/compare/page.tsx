@@ -42,13 +42,13 @@ function haversine(a: Place,b: Place) {
   return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v));
 }
 function BrandLogo({ provider, large=false }: { provider: Provider; large?: boolean }) {
-  const [fallback,setFallback]=useState(false);
   const simpleIcon:Record<string,string>={Uber:'uber',inDrive:'indrive'};
-  const src=fallback || !simpleIcon[provider.name]
-    ? 'https://www.google.com/s2/favicons?domain='+provider.domain+'&sz=128'
-    : 'https://cdn.simpleicons.org/'+simpleIcon[provider.name];
+  const sources=simpleIcon[provider.name]
+    ? ['https://cdn.simpleicons.org/'+simpleIcon[provider.name],'https://www.google.com/s2/favicons?domain='+provider.domain+'&sz=128','https://icons.duckduckgo.com/ip3/'+provider.domain+'.ico']
+    : ['https://www.google.com/s2/favicons?domain='+provider.domain+'&sz=128','https://icons.duckduckgo.com/ip3/'+provider.domain+'.ico'];
+  const [sourceIndex,setSourceIndex]=useState(0);
   return <span className={'cab-brand-logo'+(large?' cab-brand-logo-large':'')} aria-label={provider.name}>
-    <img src={src} alt={provider.name+' logo'} onError={()=>{if(!fallback)setFallback(true);}} />
+    <img src={sources[sourceIndex]} alt={provider.name+' logo'} loading="lazy" onError={()=>setSourceIndex(index=>Math.min(index+1,sources.length-1))}/>
   </span>;
 }
 function usePlaceSearch(query:string) {
