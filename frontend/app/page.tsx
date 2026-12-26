@@ -24,8 +24,12 @@ const faqs = [
 ];
 
 function BrandLogo({ provider, compact=false }: { provider: Provider; compact?: boolean }) {
+  const sources = provider.name === 'Uber' || provider.name === 'inDrive'
+    ? ['https://cdn.simpleicons.org/' + provider.logo, 'https://www.google.com/s2/favicons?domain=' + provider.domain + '&sz=128', 'https://icons.duckduckgo.com/ip3/' + provider.domain + '.ico']
+    : ['https://www.google.com/s2/favicons?domain=' + provider.domain + '&sz=128', 'https://icons.duckduckgo.com/ip3/' + provider.domain + '.ico'];
+  const [sourceIndex, setSourceIndex] = useState(0);
   return <span className={'provider-brand' + (compact ? ' provider-brand-compact' : '')}>
-    <span className="provider-mark"><img src={'https://www.google.com/s2/favicons?domain=' + provider.domain + '&sz=128'} alt="" loading="lazy" /></span>
+    <span className="provider-mark"><img src={sources[sourceIndex]} alt={provider.name + ' logo'} loading="lazy" onError={() => setSourceIndex(index => Math.min(index + 1, sources.length - 1))} /></span>
     <span className="provider-word">{provider.name}</span>
   </span>;
 }
