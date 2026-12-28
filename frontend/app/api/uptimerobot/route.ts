@@ -65,7 +65,7 @@ export async function GET() {
           type: Number(monitor.type),
           interval: Number(monitor.interval || 0),
           status: Number(monitor.status),
-          uptime: monitor.custom_uptime_ratios || null,
+          uptime: (monitor.custom_uptime_ratio ?? monitor.custom_uptime_ratios) == null ? null : String(monitor.custom_uptime_ratio ?? monitor.custom_uptime_ratios),
           allTimeUptime: monitor.all_time_uptime_ratio || null,
           averageResponseTime: monitor.average_response_time == null ? null : Number(monitor.average_response_time),
           responseTimes: (monitor.response_times || []).map((point: any) => ({
