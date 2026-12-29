@@ -291,3 +291,96 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}button:f
 .ref-error{display:flex;gap:10px;padding:20px 4px;color:#e1e7e1}.ref-error svg{color:#d5b56a}.ref-error b{font-size:10px}.ref-error p,.ref-empty{color:#8a958c;font-size:9px}.ref-empty{padding:18px 3px}
 .reference-uptime .cab-footer{margin-top:0}.reference-uptime .footer-upper,.reference-uptime .footer-lower{max-width:960px;margin-left:auto;margin-right:auto}
 @media(max-width:760px){.ref-dashboard{width:calc(100% - 30px);padding:100px 0 48px}.reference-uptime .main-nav,.reference-uptime .uptime-nav-state{display:none}.ref-kicker{align-items:flex-start;gap:5px;flex-direction:column}.ref-section-title{align-items:flex-start}.ref-section-title h1{font-size:18px}.ref-history{padding:11px 10px 9px}.ref-periods{gap:9px;justify-content:space-between;flex-wrap:wrap}.ref-group-head strong{font-size:8px}.ref-performance,.ref-service-grid{grid-template-columns:1fr}.ref-service-heading{align-items:flex-start;flex-direction:column}.ref-search{width:100%}.ref-plot{height:105px}.ref-item-head small{max-width:180px}.ref-legend{gap:8px}.ref-segments{gap:1.5px;height:11px}}
+
+
+/* Premium readability pass — larger type, roomier cards, stronger hierarchy */
+.reference-uptime .ref-dashboard{width:min(calc(100% - 64px),1040px);padding:132px 0 76px}
+.reference-uptime .ref-kicker{margin-bottom:18px;font-size:11px;letter-spacing:1px}
+.reference-uptime .ref-kicker small{font-size:11px}
+.reference-uptime .ref-section{margin-bottom:36px}
+.reference-uptime .ref-section-title{margin-bottom:16px}
+.reference-uptime .ref-section-title h1{font-size:30px;letter-spacing:-1.1px}
+.reference-uptime .ref-section-title p,.reference-uptime .ref-heading p{font-size:13px;line-height:1.55}
+.reference-uptime .ref-section-title>button{padding:10px 14px;border-radius:10px;font-size:12px;gap:8px;box-shadow:0 5px 16px #0003}
+.reference-uptime .ref-history{padding:20px 22px 16px;border-radius:18px;background:linear-gradient(145deg,#191c1a,#131614);border-color:#2a302c;box-shadow:0 16px 42px #0004,inset 0 1px #ffffff08}
+.reference-uptime .ref-history-range{padding-bottom:13px;font-size:10px;letter-spacing:1px}
+.reference-uptime .ref-history-range span+span{font-size:10px}
+.reference-uptime .ref-group-head{padding:16px 2px 13px}
+.reference-uptime .ref-group-head b{font-size:13px}
+.reference-uptime .ref-group-head small{min-width:20px;height:20px;font-size:10px}
+.reference-uptime .ref-group-head strong{font-size:12px}
+.reference-uptime .ref-group-content{padding-left:16px;margin-left:7px}
+.reference-uptime .ref-history-item{padding:14px 0 16px}
+.reference-uptime .ref-item-head{margin-bottom:10px}
+.reference-uptime .ref-item-head b{font-size:13px}
+.reference-uptime .ref-item-head small{max-width:620px;font-size:10px}
+.reference-uptime .ref-item-head>span{font-size:11px}
+.reference-uptime .ref-segments{height:17px;gap:3px;grid-template-columns:repeat(72,minmax(0,1fr))}
+.reference-uptime .ref-segments span{border-radius:3px}
+.reference-uptime .ref-periods{gap:22px;margin-top:10px;font-size:10px}
+.reference-uptime .ref-state{font-size:10px;gap:6px}
+.reference-uptime .ref-state i{width:7px;height:7px}
+.reference-uptime .ref-legend{gap:20px;padding-top:13px;font-size:10px}
+.reference-uptime .ref-legend i{width:8px;height:8px}
+.reference-uptime .ref-heading{margin-bottom:15px}
+.reference-uptime .ref-heading h2{font-size:21px;letter-spacing:-.45px}
+.reference-uptime .ref-heading>span{font-size:10px;letter-spacing:.9px}
+.reference-uptime .ref-performance{gap:13px}
+.reference-uptime .ref-chart,.reference-uptime .ref-metric{border-radius:16px;background:linear-gradient(145deg,#191c1a,#141715);border-color:#2a302c;box-shadow:0 12px 32px #0003,inset 0 1px #ffffff08}
+.reference-uptime .ref-chart{padding:19px 20px 14px;min-height:205px}
+.reference-uptime .ref-chart-head>div>span{font-size:9px;letter-spacing:.9px}
+.reference-uptime .ref-chart-head h3{font-size:15px;margin-top:6px}
+.reference-uptime .ref-chart-head>strong{font-size:20px}
+.reference-uptime .ref-plot{height:125px;margin-top:10px}
+.reference-uptime .ref-tooltip{padding:7px 9px;border-radius:8px}
+.reference-uptime .ref-tooltip b{font-size:11px}
+.reference-uptime .ref-tooltip span{font-size:9px}
+.reference-uptime .ref-no-data{font-size:12px}
+.reference-uptime .ref-chart-foot{font-size:9px}
+.reference-uptime .ref-metric{padding:20px;min-height:205px}
+.reference-uptime .ref-metric>div{font-size:13px}
+.reference-uptime .ref-metric>strong{font-size:34px;margin-top:11px}
+.reference-uptime .ref-metric>p{font-size:11px;margin:5px 0 12px}
+.reference-uptime .ref-metric hr{margin-bottom:9px}
+.reference-uptime .ref-metric label{font-size:11px;padding:5px 0}
+.reference-uptime .ref-service-heading{align-items:center}
+.reference-uptime .ref-search{height:39px;min-width:220px;padding:0 12px;gap:9px;border-radius:10px;background:#171b18}
+.reference-uptime .ref-search input{font-size:12px}
+.reference-uptime .ref-service-grid{gap:13px}
+.reference-uptime .ref-service-card{padding:18px 19px 16px;border-radius:16px;background:linear-gradient(145deg,#191c1a,#141715);border-color:#2a302c;box-shadow:0 12px 32px #0003,inset 0 1px #ffffff08}
+.reference-uptime .ref-card-head h3{font-size:15px}
+.reference-uptime .ref-card-head small{font-size:10px;margin-top:5px}
+.reference-uptime .ref-card-stats{margin:17px 0 15px;gap:14px}
+.reference-uptime .ref-card-stats span{font-size:10px}
+.reference-uptime .ref-card-stats b{font-size:14px}
+.reference-uptime .ref-segments.small{height:13px;gap:5px;grid-template-columns:repeat(16,minmax(0,1fr))}
+.reference-uptime .ref-note{margin-top:18px;padding:15px 17px;border-radius:12px;gap:12px}
+.reference-uptime .ref-note p{font-size:11px;line-height:1.7}
+.reference-uptime .ref-error b{font-size:13px}
+.reference-uptime .ref-error p,.reference-uptime .ref-empty{font-size:12px}
+.reference-uptime .cab-footer{padding-top:12px}
+.reference-uptime .footer-upper,.reference-uptime .footer-lower{max-width:1120px}
+@media(max-width:760px){
+ .reference-uptime .ref-dashboard{width:calc(100% - 32px);padding:108px 0 52px}
+ .reference-uptime .ref-section{margin-bottom:28px}
+ .reference-uptime .ref-section-title h1{font-size:26px}
+ .reference-uptime .ref-section-title p,.reference-uptime .ref-heading p{font-size:12px}
+ .reference-uptime .ref-history{padding:15px 13px 12px}
+ .reference-uptime .ref-group-head b{font-size:12px}
+ .reference-uptime .ref-group-head strong{font-size:10px}
+ .reference-uptime .ref-item-head b{font-size:12px}
+ .reference-uptime .ref-item-head small{max-width:190px;font-size:9px}
+ .reference-uptime .ref-item-head>span{font-size:10px}
+ .reference-uptime .ref-periods{gap:10px;font-size:9px;flex-wrap:wrap}
+ .reference-uptime .ref-legend{font-size:9px;gap:9px}
+ .reference-uptime .ref-heading h2{font-size:19px}
+ .reference-uptime .ref-heading>span{font-size:9px}
+ .reference-uptime .ref-performance,.reference-uptime .ref-service-grid{grid-template-columns:1fr}
+ .reference-uptime .ref-chart,.reference-uptime .ref-metric{min-height:185px;padding:16px}
+ .reference-uptime .ref-plot{height:115px}
+ .reference-uptime .ref-service-heading{align-items:flex-start;flex-direction:column}
+ .reference-uptime .ref-search{width:100%;min-width:0}
+ .reference-uptime .ref-card-head h3{font-size:14px}
+ .reference-uptime .ref-card-stats b{font-size:13px}
+ .reference-uptime .ref-note p{font-size:10px}
+}
